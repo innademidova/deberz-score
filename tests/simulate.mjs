@@ -1,15 +1,15 @@
-// Эмуляция настоящих партий: тасуем колоду, раздаём, играем взятки случайными (законными по масти) ходами,
-// считаем очки по картам и сравниваем с движком scoring.js и с независимой "эталонной" записью очков.
-// Запуск: node deberz/tests/simulate.mjs [число партий на режим] [seed]
+// Simulates real games: shuffle, deal, play tricks with random (suit-legal) moves,
+// count card points and compare with the scoring.js engine and an independent "reference" score sheet.
+// Run: node tests/simulate.mjs [games per mode] [seed]
 import { computeGame, newRound } from '../scoring.js';
 
-// ---------- детерминированный ГСЧ ----------
+// ---------- deterministic RNG ----------
 let seed = Number(process.argv[3] || 20261121);
 const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32);
 const pick = (a) => a[Math.floor(rnd() * a.length)];
 const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-// ---------- карты ----------
+// ---------- cards ----------
 const RANKS = ['7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
 const SUITS = ['♠', '♥', '♦', '♣'];
 const deck = () => SUITS.flatMap((s) => RANKS.map((r) => ({ r, s })));
@@ -20,8 +20,8 @@ const NON_ORDER = ['7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
 const TR_ORDER = ['7', '8', 'Q', 'K', '10', 'A', '9', 'J'];
 const power = (c, t, lead) => (c.s === t ? 100 + TR_ORDER.indexOf(c.r) : c.s === lead ? NON_ORDER.indexOf(c.r) : -1);
 
-// ---------- розыгрыш одной сдачи ----------
-// mode: p2 (2 игрока по 9 карт), p3 (3 по 9), t2 (4 игрока по 8 карт, команды 0-2 и 1-3)
+// ---------- playing one deal ----------
+// mode: p2 (2 players with 9 cards), p3 (3 with 9), t2 (4 players with 8 cards, teams 0-2 and 1-3)
 function playDeal(mode) {
   const players = mode === 'p2' ? 2 : mode === 'p3' ? 3 : 4;
   const perHand = mode === 't2' ? 8 : 9;
@@ -64,8 +64,8 @@ function playDeal(mode) {
     if (t === perHand - 1) lastWinnerSide = s;
   }
 
-  // комбинации: каждый объявляет старшую (берц > терц; при равной длине выше старшая карта; козырь приоритета не имеет;
-  // при полном равенстве — кто раньше по кругу)
+  // melds: each declares their best (fifty > tierce; with equal length the higher top card wins; trump has no priority;
+  // on a full tie, whoever comes first in turn order)
   const declared = [];
   initial.forEach((h, p) => {
     let best = null;
@@ -77,7 +77,7 @@ function playDeal(mode) {
         while (j + 1 < idx.length && idx[j + 1] === idx[j] + 1) j++;
         const len = j - i + 1;
         if (len >= 3) {
-          const use = Math.min(len, 4); // 5-6 подряд = берц старшей четвёрки; 7 подряд здесь не бывает (<=9 карт, но редко)
+          const use = Math.min(len, 4); // 5-6 in a row = fifty of the top four; 7 in a row does not happen here (<=9 cards, but rare)
           const top = idx[j];
           const cand = { p, len: use, top };
           if (!best || cand.len > best.len || (cand.len === best.len && cand.top > best.top)) best = cand;
@@ -96,14 +96,14 @@ function playDeal(mode) {
     const c = combos[sideOf(winnerCombo.p)];
     if (winnerCombo.len >= 4) c.berc = 1; else c.terc = 1;
   }
-  initial.forEach((h, p) => { // бела: козырные K и Q в одной руке
+  initial.forEach((h, p) => { // bela: trump K and Q in one hand
     if (h.some((c) => c.s === trump && c.r === 'K') && h.some((c) => c.s === trump && c.r === 'Q')) combos[sideOf(p)].bela = true;
   });
 
   return { nSides, cardPts, playedPts, lastWinnerSide, combos, noTricks: tricksBy.map((t) => t === 0), tricksBy };
 }
 
-// ---------- независимая эталонная запись очков (простая, "как на бумаге") ----------
+// ---------- independent reference score sheet (simple, "like on paper") ----------
 class Paper {
   constructor(n, target, baitMode, penalties) {
     Object.assign(this, { n, target, baitMode, penalties });
@@ -145,7 +145,7 @@ class Paper {
   }
 }
 
-// ---------- прогон ----------
+// ---------- run ----------
 const GAMES = Number(process.argv[2] || 100);
 let totalRounds = 0, totalGames = 0, failures = 0;
 const samples = {};
@@ -162,12 +162,12 @@ for (const mode of ['p2', 'p3', 't2']) {
       let rounds = 0;
       while (!paper.done && rounds < 400) {
         const d = playDeal(mode);
-        // инвариант: все сыгранные очки карт совпадают с суммой по сторонам; вчетвером играются все 32 карты = 152 + 10 послед = 162
+        // invariant: all played card points equal the sum over sides; with four players all 32 cards are played = 152 + 10 last trick = 162
         const sumCards = d.cardPts.reduce((a, b) => a + b, 0);
         if (sumCards !== d.playedPts) { failures++; console.error('INVARIANT sum cards', sumCards, d.playedPts); }
         if (mode === 't2' && sumCards + 10 !== 162) { failures++; console.error('INVARIANT 162', sumCards + 10); }
         const loader = mode === 'p3' ? (dealer + 1 + Math.floor(rnd() * 2)) % 3 : Math.floor(rnd() * 2);
-        // реалистичнее: загрузившийся чаще сильнее; но для проверки счёта достаточно случайного
+        // more realistic: the declarer is usually stronger, but random is enough to check scoring
         const round = { ...newRound(nSides, loader), cards: d.cardPts, last: d.lastWinnerSide, combos: d.combos, noTricks: d.noTricks };
         game.rounds.push(round);
         paper.add(loader, { cards: d.cardPts, last: d.lastWinnerSide, combos: d.combos, noTricks: d.noTricks });
@@ -175,25 +175,25 @@ for (const mode of ['p2', 'p3', 't2']) {
         rounds++;
         d.combos.forEach((c) => { terc += c.terc; berc += c.berc; bela += c.bela ? 1 : 0; });
         const res = computeGame(game);
-        // сверка после КАЖДОЙ сдачи
+        // check after EVERY deal
         const ok = res.totals.every((t, i) => t === paper.score[i]) && res.finished === paper.done && res.winner === paper.winner && res.hanging === paper.hang;
         if (!ok) { failures++; console.error('MISMATCH', mode, baitMode, 'round', rounds, res.totals, paper.score, res.winner, paper.winner); break; }
         if (res.rows.at(-1).kind === 'bait') baitsSeen++;
         if (res.rows.at(-1).kind === 'hang') hangSeen++;
         if (res.rows.at(-1).notes.some((n) => n.includes('−'))) penaltiesSeen++;
         const lr = res.rows.at(-1);
-        log.push(`#${rounds} загр:S${loader} очки[${lr.pts}] ${lr.kind}${lr.notes.length ? ' (' + lr.notes.join('; ') + ')' : ''} → [${res.totals}]`);
+        log.push(`#${rounds} decl:S${loader} pts[${lr.pts}] ${lr.kind}${lr.notes.length ? ' (' + lr.notes.join('; ') + ')' : ''} → [${res.totals}]`);
       }
       totalRounds += rounds; totalGames++;
       if (!paper.done) { failures++; console.error('GAME DID NOT FINISH', mode); }
       if (g === 0) samples[`${mode}/${baitMode}`] = { target, log, winner: paper.winner };
     }
-    console.log(`${mode.padEnd(3)} ${baitMode.padEnd(5)}: ${GAMES} партий OK | байтов ${baitsSeen}, висячих ${hangSeen}, со штрафами ${penaltiesSeen}, терцы ${terc}, берцы ${berc}, белы ${bela}`);
+    console.log(`${mode.padEnd(3)} ${baitMode.padEnd(5)}: ${GAMES} games OK | fails ${baitsSeen}, hanging ${hangSeen}, with penalties ${penaltiesSeen}, tierces ${terc}, fifties ${berc}, belas ${bela}`);
   }
 }
-console.log(`\nВсего партий: ${totalGames}, сдач: ${totalRounds}, расхождений: ${failures}`);
+console.log(`\nTotal games: ${totalGames}, deals: ${totalRounds}, mismatches: ${failures}`);
 for (const [k, v] of Object.entries(samples)) {
-  console.log(`\n=== Пример партии ${k}, цель ${v.target}, победитель S${v.winner} ===`);
-  console.log(v.log.slice(0, 12).join('\n') + (v.log.length > 12 ? `\n... всего ${v.log.length} сдач` : ''));
+  console.log(`\n=== Sample game ${k}, target ${v.target}, winner S${v.winner} ===`);
+  console.log(v.log.slice(0, 12).join('\n') + (v.log.length > 12 ? `\n... ${v.log.length} deals in total` : ''));
 }
 process.exit(failures ? 1 : 0);

@@ -1,7 +1,7 @@
 {
-  "name": "Деберц — счёт",
-  "short_name": "Деберц",
-  "description": "Подсчёт очков харьковского деберца. Работает без интернета.",
+  "name": "Deberz score",
+  "short_name": "Deberz",
+  "description": "Score keeper for Kharkiv-style Deberz. Works offline.",
   "lang": "ru",
   "start_url": "./index.html",
   "scope": "./",

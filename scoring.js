@@ -1,16 +1,16 @@
-// Подсчёт очков харьковского деберца. Чистая логика без DOM: легко тестировать.
-// Правила: см. RULES.md (источники: gambler.ru/Deberckh, ru.wikipedia.org/wiki/Деберц, debertc.com).
+// Kharkiv Deberz scoring. Pure logic without DOM, easy to test.
+// Rules: see RULES.md (sources: gambler.ru/Deberckh, the Deberz article on ru.wikipedia.org, debertc.com).
 
 export const LAST_TRICK = 10;
-export const FULL_DECK_TOTAL = 162; // все 32 карты + послед (играют все карты: вчетвером 2×2)
+export const FULL_DECK_TOTAL = 162; // all 32 cards + last trick (all cards are played: four players 2×2)
 export const COMBO = { terc: 20, berc: 50, bela: 20 };
 export const PENALTY_NO_TRICKS = 50;
-export const PENALTY_BAIT = 100; // за каждый байт начиная с третьего
+export const PENALTY_BAIT = 100; // for every fail from the third one on
 export const BAIT_FREE = 2;
 
 export const DEFAULT_SETTINGS = {
-  baitMode: 'most', // 3 игрока: очки подсевшего → 'most' тому, у кого больше (при равенстве поровну) | 'split' поровну
-  penalties: true, // штрафы: −100 за 3-й и каждый следующий байт, −50 без взяток
+  baitMode: 'most', // 3 players: the failed declarer's points -> 'most' to whoever has more (split on a tie) | 'split' evenly
+  penalties: true, // penalties: −100 for the 3rd and every later fail, −50 for no tricks
 };
 
 export function emptyCombo() {
@@ -21,8 +21,8 @@ export function newRound(n, loader = null) {
   return {
     type: 'round',
     loader,
-    cards: Array(n).fill(0), // очки за карты во взятках (без последа)
-    last: null, // индекс стороны, взявшей последнюю взятку (+10)
+    cards: Array(n).fill(0), // card points in tricks (without the last trick)
+    last: null, // index of the side that took the last trick (+10)
     combos: Array.from({ length: n }, emptyCombo),
     noTricks: Array(n).fill(false),
   };
@@ -36,7 +36,7 @@ export function roundPoints(round, i) {
   return (round.cards[i] || 0) + (round.last === i ? LAST_TRICK : 0) + comboPoints(round.combos[i]);
 }
 
-// Считает всю партию заново из списка раундов (так правка/удаление любого раунда безопасны).
+// Recomputes the whole game from the list of rounds (so editing/deleting any round is safe).
 export function computeGame(game) {
   const n = game.sides.length;
   const settings = { ...DEFAULT_SETTINGS, ...(game.settings || {}) };
@@ -50,7 +50,7 @@ export function computeGame(game) {
   for (const round of game.rounds) {
     if (finished) break;
     if (round.type === 'debertz') {
-      rows.push({ kind: 'debertz', delta: Array(n).fill(0), pts: Array(n).fill(0), notes: ['Деберц!'], totals: totals.slice() });
+      rows.push({ kind: 'debertz', delta: Array(n).fill(0), pts: Array(n).fill(0), notes: ['Deberz!'], totals: totals.slice() });
       finished = true;
       winner = round.side;
       break;
@@ -70,7 +70,7 @@ export function computeGame(game) {
       for (let i = 0; i < n; i++) delta[i] = pts[i];
       roundWinner = L;
     } else if (pts[L] === maxOther) {
-      kind = 'hang'; // висячий байт: свои очки пишут все, кроме загрузившегося; его очки «висят»
+      kind = 'hang'; // hanging fail: everyone except the declarer writes their points; the declarer's points "hang"
       for (const i of others) delta[i] = pts[i];
       newHanging = pts[L];
     } else {
@@ -93,16 +93,16 @@ export function computeGame(game) {
       if (tops.length === 1) roundWinner = tops[0];
       if (settings.penalties && baits[L] > BAIT_FREE) {
         delta[L] -= PENALTY_BAIT;
-        notes.push(`байт №${baits[L]}: −${PENALTY_BAIT}`);
+        notes.push(`fail #${baits[L]}: −${PENALTY_BAIT}`);
       }
     }
 
     if (hanging > 0) {
       if (roundWinner != null) {
         delta[roundWinner] += hanging;
-        notes.push(`+${hanging} висячий байт`);
+        notes.push(`+${hanging} hanging fail`);
       } else {
-        notes.push(`висячий байт ${hanging} сгорел`);
+        notes.push(`hanging fail ${hanging} burned`);
       }
     }
     hanging = newHanging;
@@ -111,7 +111,7 @@ export function computeGame(game) {
       for (let i = 0; i < n; i++) {
         if (round.noTricks[i]) {
           delta[i] -= PENALTY_NO_TRICKS;
-          notes.push(`без взяток: −${PENALTY_NO_TRICKS}`);
+          notes.push(`no tricks: −${PENALTY_NO_TRICKS}`);
         }
       }
     }
@@ -123,7 +123,7 @@ export function computeGame(game) {
       finished = true;
       const best = Math.max(...totals);
       const tied = [...Array(n).keys()].filter((i) => totals[i] === best);
-      // при равенстве побеждает вистовавший в последней сдаче (не загрузившийся)
+      // on a tie the defender of the last deal wins (not the declarer)
       const nonLoader = tied.filter((i) => i !== L);
       winner = (nonLoader.length ? nonLoader : tied)[0];
     }

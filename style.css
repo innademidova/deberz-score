@@ -33,7 +33,7 @@ h2 { font-size: 18px; margin: 18px 0 8px; }
 .grow { flex: 1; min-width: 0; }
 .stack > * + * { margin-top: 12px; }
 
-/* кнопки */
+/* buttons */
 .btn {
   display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
   min-height: 56px; padding: 12px 16px; border-radius: 16px; font-weight: 650; font-size: 17px;
@@ -65,7 +65,7 @@ input.text, textarea.text {
 input.text:focus, textarea.text:focus { border-color: var(--accent); }
 label.lbl { display: block; font-size: 13px; color: var(--muted); margin: 0 0 4px 2px; }
 
-/* нижние вкладки */
+/* bottom tabs */
 nav.tabs {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; background: var(--card);
   border-top: 1px solid var(--line); padding-bottom: var(--sab);
@@ -75,7 +75,7 @@ nav.tabs button { min-height: 60px; display: flex; flex-direction: column; align
 nav.tabs button span { font-size: 22px; line-height: 1; }
 nav.tabs button.on { color: var(--accent); }
 
-/* игра */
+/* game */
 .topbar { display: flex; align-items: center; gap: 4px; margin: 0 -8px 8px; }
 .scores { display: grid; gap: 8px; }
 .scores.n2 { grid-template-columns: 1fr 1fr; }
@@ -133,7 +133,7 @@ nav.tabs button.on { color: var(--accent); }
 }
 .fab .btn { max-width: 508px; margin: 0 auto; min-height: 60px; font-size: 19px; }
 
-/* листы */
+/* sheets */
 #layer .back { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 20; display: flex; align-items: flex-end; justify-content: center; animation: fade .15s; }
 @keyframes fade { from { opacity: 0 } }
 @keyframes up { from { transform: translateY(40px); opacity: .5 } }
@@ -144,7 +144,7 @@ nav.tabs button.on { color: var(--accent); }
 .grab { width: 40px; height: 5px; border-radius: 3px; background: var(--line); margin: 4px auto 8px; }
 .sheet h3 { margin: 4px 0 8px; font-size: 19px; }
 
-/* лист раунда */
+/* round sheet */
 .rgrid { display: grid; gap: 8px; margin-top: 4px; }
 .rgrid.n2 { grid-template-columns: 1fr 1fr; }
 .rgrid.n3 { grid-template-columns: 1fr 1fr 1fr; }
@@ -208,7 +208,7 @@ nav.tabs button.on { color: var(--accent); }
 .seg.mode { padding: 2px; border-radius: 10px; width: 150px; flex: none; }
 .seg.mode button { min-height: 32px; font-size: 13px; border-radius: 8px; }
 
-/* свайп для удаления */
+/* swipe to delete */
 .swipe { position: relative; margin-bottom: 8px; border-radius: 16px; overflow: hidden; }
 .swipe > .bin { position: absolute; inset: 0; display: flex; align-items: center; justify-content: flex-end; padding-right: 18px; background: #d93a3a; color: #fff; font-weight: 700; border-radius: 16px; opacity: 0; transition: opacity .15s; }
 .swipe.open > .bin { opacity: 1; }

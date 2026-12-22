@@ -1,59 +1,47 @@
-// Харьковские названия команд по умолчанию: районы, улицы, метро, рынки + карточные словечки деберца.
-// Комбинируем вручную проверенные формы (падежи заданы явно, не генерируются), получается несколько тысяч вариантов.
+// Default Kharkiv team names: districts, streets, metro stations, markets + Deberz card slang.
+// Hand-picked parts combined into a few thousand variants.
 
-// Прилагательные во множественном числе (подходят к любому существительному во мн. ч.)
-const ADJ = [
-  'Салтовские', 'Холодногорские', 'Павлопольские', 'Алексеевские', 'Журавлёвские', 'Москалёвские', 'Шатиловские',
-  'Новобаварские', 'Роганские', 'Сумские', 'Пушкинские', 'Клочковские', 'Даниловские', 'Госпромовские',
-  'Барабашовские', 'Благбазовские', 'Залютинские', 'Померкинские', 'Лысогорские', 'Пятихатские', 'Сокольнические',
-  'Новодомовские', 'Хатэзэшные', 'Основянские', 'Немышлянские', 'Лопанские', 'Харьковские', 'Слобожанские',
-  'Нагорные', 'Конно-рыночные', 'Жихорские', 'Песковские', 'Качановские', 'Залопанские', 'Шевченковские',
-  'Дергачёвские', 'Липоворощинские', 'Ивановские', 'Тракторные', 'Университетские', 'Политеховские', 'Горьковские',
+// Kharkiv places
+const PLACES = [
+  'Saltivka', 'North Saltivka', 'Kholodna Hora', 'Pavlove Pole', 'Oleksiivka', 'Zhuravlivka', 'Moskalivka', 'Shatylivka',
+  'Nova Bavaria', 'Rohan', 'Sumska', 'Pushkinska', 'Klochkivska', 'Danylivka', 'Derzhprom', 'Barabashovo', 'Blagbaz',
+  'Zaliutyne', 'Pomerky', 'Lysa Hora', 'Piatykhatky', 'Sokolnyky', 'Novi Budynky', 'KhTZ', 'Osnova', 'Nemyshlia', 'Lopan',
+  'Horse Market', 'Sarzhyn Yar', 'Pavlivka', 'Pisky', 'Zhykhor', 'Kachanivka', 'Heroiv Pratsi', 'Akademika Pavlova',
+  'Naukova', 'Botanical Garden', 'Kholodnohirska', 'Sportyvna', 'Freedom Square', 'Mirror Stream',
+  'University', 'Polytech', 'Lypova Roshcha', 'Ivanivka', 'Derhachi', 'Pisochyn', 'Bezliudivka', 'Pechenihy',
 ];
-// Существительные во множественном числе
+// Plural nouns
 const PL = [
-  'тузы', 'козыри', 'валеты', 'короли', 'дамы', 'девятки', 'десятки', 'вистуны', 'деберцисты', 'терцы', 'полтинники',
-  'берцы', 'козырщики', 'картёжники', 'профессора', 'гроссмейстеры', 'шулера', 'трамвайщики', 'метрошники', 'студенты',
-  'политехники', 'пацаны', 'кенты', 'академики', 'соколы', 'волки', 'коты', 'бобры', 'медведи',
-  'атаманы', 'казаки', 'лоцманы', 'рыцари', 'пираты',
+  'Aces', 'Trumps', 'Jacks', 'Kings', 'Queens', 'Nines', 'Tens', 'Defenders', 'Deberzists', 'Tierces', 'Fifties',
+  'Card Sharks', 'Gamblers', 'Professors', 'Grandmasters', 'Cheats', 'Tram Drivers', 'Metro Riders', 'Students',
+  'Polytechs', 'Lads', 'Mates', 'Academics', 'Falcons', 'Wolves', 'Cats', 'Beavers', 'Bears',
+  'Atamans', 'Cossacks', 'Pilots', 'Knights', 'Pirates',
 ];
-// Места в родительном падеже (без предлога): «Короли Салтовки», «Тузы с Салтовки»
-const GEN = [
-  'Салтовки', 'Северной Салтовки', 'Холодной Горы', 'Павлова Поля', 'Алексеевки', 'Журавлёвки', 'Москалёвки', 'Шатиловки',
-  'Новой Баварии', 'Рогани', 'Сумской', 'Пушкинской', 'Клочковской', 'Даниловки', 'Госпрома', 'Барабашова', 'Благбаза',
-  'Залютино', 'Померок', 'Лысой Горы', 'Пятихаток', 'Сокольников', 'Новых Домов', 'ХТЗ', 'Основы', 'Немышли', 'Лопани',
-  'Конного рынка', 'Саржина Яра', 'Павловки', 'Песков', 'Жихоря', 'Качановки', 'Героев Труда', 'Академика Павлова',
-  'Научной', 'Ботсада', 'Холодногорской', 'Пролетарской', 'Спортивной', 'Площади Свободы', 'Зеркальной струи',
-  'Университета', 'Политеха', 'Липовой рощи', 'Ивановки', 'Дергачей', 'Песочина', 'Безлюдовки', 'Печенег',
-];
-// Единственное число: «Туз с Шатиловки», «Король Клочковской»
-const SG = ['Туз', 'Козырь', 'Валет', 'Король', 'Козырный валет', 'Бела', 'Девятка', 'Полтинник', 'Профессор', 'Атаман', 'Последний трамвай', 'Ночной трамвай'];
-// Готовые названия
+// Singular: "Ace from Shatylivka"
+const SG = ['Ace', 'Trump', 'Jack', 'King', 'Trump Jack', 'Bela', 'Nine', 'Fifty', 'Professor', 'Ataman', 'Last Tram', 'Night Tram'];
+// Ready-made names
 const FIXED = [
-  'Госпром и сыновья', 'Зеркальная струя', 'Хозяева Сумской', 'Ночной Благбаз', 'Последний трамвай', 'Трамвай №27',
-  'Метро до Салтовки', 'Барабашово до обеда', 'Козырь на Сумской', 'Бела на Шатиловке', 'Харьковский послед',
-  'Деберц на Холодной', 'Слобожанский байт', 'Висячий байт', 'Полтина с Пушкинской', 'Тузы ХТЗ', 'Шевченко сад',
-  'Саржин Яр', 'Фельдман-экопарк', 'Харьковское море', 'Кольцо на Даниловке', 'Чай на Конном', 'Клуб «Полтинник»',
-  'Харьков — столица', 'Первая столица', 'Слобожане', 'Харьковчане', 'Хатэзэ навсегда', 'Пятихатки FC',
-  'Салтовский терц', 'Холодногорский берц', 'Павлово Поле Club', 'Новые Дома United', 'Госпром Team', 'Лопань Boys',
-  'Харьков без козыря', 'Бульвар Шевченко', 'Пушкинская, 1', 'Сумская, 1', 'Метро «Университет»', 'Зоопарк на Сумской',
-  'Кофе на Площади Свободы', 'Дом Слова', 'Мост через Лопань', 'Харьковский пирожок', 'Пирожки с Благбаза',
+  'Derzhprom and Sons', 'Mirror Stream', 'Lords of Sumska', 'Night Blagbaz', 'Last Tram', 'Tram No. 27',
+  'Metro to Saltivka', 'Barabashovo Till Noon', 'Trump on Sumska', 'Bela on Shatylivka', 'Kharkiv Last Trick',
+  'Deberz on Kholodna', 'Sloboda Fail', 'Hanging Fail', 'Fifty from Pushkinska', 'KhTZ Aces', 'Shevchenko Garden',
+  'Sarzhyn Yar', 'Feldman Ecopark', 'Kharkiv Sea', 'Danylivka Ring', 'Tea at the Market', 'Club Fifty',
+  'Kharkiv the Capital', 'First Capital', 'Slobozhans', 'Kharkivites', 'KhTZ Forever', 'Piatykhatky FC',
+  'Saltivka Tierce', 'Kholodna Hora Fifty', 'Pavlove Pole Club', 'Novi Budynky United', 'Derzhprom Team', 'Lopan Boys',
+  'Kharkiv No Trumps', 'Shevchenko Boulevard', 'Pushkinska 1', 'Sumska 1', 'University Metro', 'Zoo on Sumska',
+  'Coffee on Freedom Sq', 'Slovo House', 'Bridge over Lopan', 'Kharkiv Pie', 'Pies from Blagbaz',
 ];
-
-const cap = (s) => s[0].toUpperCase() + s.slice(1);
 
 let ALL = null;
 export function teamNames() {
   if (ALL) return ALL;
   const out = new Set(FIXED);
-  for (const a of ADJ) for (const n of PL) out.add(`${a} ${n}`);
-  for (const n of PL) for (const g of GEN) { out.add(`${cap(n)} ${g}`); out.add(`${cap(n)} с ${g}`); }
-  for (const n of SG) for (const g of GEN) out.add(`${n} с ${g}`);
-  ALL = [...out].filter((s) => s.length <= 24); // поле названия — до 24 символов
+  for (const p of PLACES) for (const n of PL) { out.add(`${p} ${n}`); out.add(`${n} of ${p}`); out.add(`${n} from ${p}`); }
+  for (const n of SG) for (const p of PLACES) out.add(`${n} from ${p}`);
+  ALL = [...out].filter((s) => s.length <= 24); // the name field holds up to 24 characters
   return ALL;
 }
 
-// Случайное название, не совпадающее с уже занятыми (без учёта регистра).
+// A random name that is not already taken (case-insensitive).
 export function randomTeamName(taken = [], rnd = Math.random) {
   const list = teamNames();
   const busy = new Set(taken.map((t) => String(t).trim().toLowerCase()));
